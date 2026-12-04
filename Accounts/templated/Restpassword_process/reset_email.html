@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KORA-EDGE · Reset your password</title>
+  <!-- modern font, same as welcome page -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* email-safe resets */
+    body, table, td, a {
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+    table, td {
+      border-collapse: collapse;
+    }
+    img {
+      -ms-interpolation-mode: bicubic;
+      border: 0;
+      height: auto;
+      line-height: 100%;
+      outline: none;
+      text-decoration: none;
+    }
+    body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      background-color: #03050b;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    /* outer wrapper – dark gradient like the welcome page */
+    .email-wrapper {
+      width: 100%;
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
+      padding: 40px 20px;
+    }
+    /* main card – glassmorphism adapted for email clients (solid fallback) */
+    .email-card {
+      max-width: 580px;
+      width: 100%;
+      margin: 0 auto;
+      background: #0c1423; /* solid fallback */
+      background: rgba(12, 20, 35, 0.9);
+      border-radius: 32px;
+      border: 1px solid rgba(100, 150, 255, 0.18);
+      box-shadow: 0 25px 40px -18px #000000, 0 0 0 1px rgba(70, 130, 255, 0.1), 0 0 35px rgba(0, 180, 255, 0.12);
+      padding: 40px 35px;
+      text-align: left;
+    }
+    /* badge / status line */
+    .badge {
+      display: inline-block;
+      background: rgba(0, 230, 255, 0.08);
+      border: 1px solid rgba(0, 230, 255, 0.25);
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #a0e7ff;
+      margin-bottom: 24px;
+    }
+    .badge-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #00e0ff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #00e0ff;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    /* headings */
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -1px;
+      margin: 0 0 20px 0;
+      background: linear-gradient(to right, #ffffff, #b8d6ff, #9bc5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 25px rgba(70, 170, 255, 0.3);
+    }
+    .project-name {
+      color: #ffffff;
+      background: linear-gradient(135deg, #fff, #8bbdff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+    }
+    /* description / body text */
+    .body-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #b9c8f0;
+      margin-bottom: 28px;
+      font-weight: 400;
+      border-left: 3px solid #2f7bff;
+      padding-left: 18px;
+      background: linear-gradient(90deg, rgba(47, 123, 255, 0.06), transparent);
+      border-radius: 0 8px 8px 0;
+      padding: 15px 20px;
+    }
+    /* button */
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, #1a5cff, #0070e0);
+      color: #ffffff !important;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      padding: 16px 36px;
+      border-radius: 60px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 18px -6px #0040c0, 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2c6aff, #1180ff);
+      box-shadow: 0 14px 28px -8px #0040e0, 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    }
+    /* secondary link */
+    .link-secondary {
+      color: #8bb5ff !important;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px dashed #3f6bc0;
+    }
+    .link-secondary:hover {
+      color: #b8d0ff !important;
+      border-bottom-style: solid;
+    }
+    /* info block for expiry and fallback */
+    .info-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin: 30px 0 25px 0;
+      font-size: 14px;
+      color: #a0b5e0;
+      line-height: 1.5;
+    }
+    .info-box strong {
+      color: #d0e0ff;
+      font-weight: 600;
+    }
+    /* divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(100, 160, 255, 0.25), transparent);
+      margin: 30px 0 20px 0;
+    }
+    /* footer micro text */
+    .footer-note {
+      font-size: 12px;
+      color: #5f739b;
+      letter-spacing: 0.3px;
+      line-height: 1.6;
+    }
+    .footer-note a {
+      color: #8bb5ff !important;
+      text-decoration: none;
+      border-bottom: 1px dashed #3f6bc0;
+    }
+    .footer-note a:hover {
+      color: #b8d0ff !important;
+    }
+    .edge-tag {
+      display: inline-block;
+      font-size: 12px;
+      color: #7f95c0;
+    }
+    .edge-tag::before {
+      content: "⚡";
+      font-size: 12px;
+      filter: drop-shadow(0 0 6px #0099ff);
+      margin-right: 4px;
+    }
+    /* mobile */
+    @media (max-width: 600px) {
+      .email-card {
+        padding: 30px 22px !important;
+      }
+      h1 {
+        font-size: 28px !important;
+      }
+      .btn-primary {
+        display: block !important;
+        text-align: center !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="email-wrapper">
+    <div class="email-card">
+      <!-- status badge -->
+      <div class="badge">
+        <span class="badge-dot"></span> Password reset
+      </div>
+
+      <h1>
+        Reset your <span class="project-name">KORA‑EDGE</span> password
+      </h1>
+
+      <p class="body-text">
+        We received a request to reset the password for your KORA‑EDGE account. 
+        Click the button below to create a new password.
+      </p>
+
+      <!-- call-to-action button (replace # with actual reset link) -->
+      <a href="#" class="btn-primary" style="color: #ffffff; text-decoration: none;">
+        Reset password →
+      </a>
+
+      <!-- expiry / security note -->
+      <div class="info-box">
+        <strong>⏳ This link expires in 30 minutes.</strong><br>
+        If you didn’t request a password reset, you can safely ignore this email. 
+        Your password won't change until you create a new one.
+      </div>
+
+      <!-- fallback link (good for accessibility) -->
+      <p style="font-size: 14px; color: #8b9fd0; margin: 0 0 10px 0;">
+        Or copy and paste this URL into your browser:
+      </p>
+      <p style="font-size: 14px; word-break: break-all; color: #b0c8ff; background: rgba(0,0,0,0.25); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 25px;">
+        https://kora-edge.example.com/reset?token=abc123def456
+      </p>
+
+      <!-- divider -->
+      <div class="divider"></div>
+
+      <!-- footer -->
+      <div class="footer-note">
+        <span class="edge-tag">KORA‑EDGE security</span> &nbsp;·&nbsp; 
+        Need help? <a href="#">Contact support</a> &nbsp;·&nbsp; 
+        <a href="#">Privacy policy</a>
+      </div>
+      <div class="footer-note" style="margin-top: 12px; font-size: 11px; color: #4e6288;">
+        © KORA‑EDGE · built for the frontier
+      </div>
+    </div>
+  </div>
+</body>
+</html>
