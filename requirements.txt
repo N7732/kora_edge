@@ -1,0 +1,16 @@
+Django>=5.2,<6.0
+djangorestframework>=3.14
+django-cors-headers>=4.0
+Pillow>=10.0
+django-filter>=23.0
+
+# PostgreSQL driver, used when DATABASE_URL is set (see SimpleApp/settings.py)
+psycopg[binary]>=3.2
+
+# Django Ninja: typed API with async views, mounted at /api/v1/ (see Core/urls.py)
+django-ninja>=1.4
+# Async HTTP client used to call external APIs concurrently (see Core/views.py)
+httpx>=0.27
+
+# Dev tools (linting, used by CI)
+ruff>=0.8
