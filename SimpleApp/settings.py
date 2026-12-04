@@ -86,6 +86,7 @@ AUTH_USER_MODEL = 'Accounts.User'
 MIDDLEWARE = [
     # Core (F0) - keep these two first, in this order:
     # every response gets X-Request-ID, every error becomes problem+json.
+    
     'Core.middleware.RequestIDMiddleware',
     'Core.middleware.ProblemDetailsMiddleware',
     'django.middleware.security.SecurityMiddleware',
