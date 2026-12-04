@@ -1,0 +1,11 @@
+# Ruff linter settings (F0.9). Run:  ruff check .
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+# E/W: pycodestyle, F: pyflakes (unused imports, undefined names, ...)
+select = ["E", "F", "W"]
+
+[lint.per-file-ignores]
+# Test payloads are clearer kept on one line.
+"*/tests.py" = ["E501"]

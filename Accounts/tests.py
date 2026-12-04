@@ -271,7 +271,11 @@ class AuditLogTests(BaseAPITest):
         r = self.client.get("/api/audit-logs/", {"user": self.rep.id})
         self.assertEqual([e["action"] for e in r.data], ["beta"])
         r = self.client.get("/api/audit-logs/", {"ordering": "action"})
-        self.assertEqual(r.data[0]["action"], "Logged in")
+        # Upper/lower-case sort order differs: SQLite puts "Logged in" first,
+        # PostgreSQL sorts it last (dictionary order). Check what holds on both.
+        actions = [e["action"] for e in r.data]
+        self.assertEqual(sorted(actions), sorted(["alpha", "beta", "Logged in"]))
+        self.assertLess(actions.index("alpha"), actions.index("beta"))
 
         self.assertEqual(self.client.delete(f"/api/audit-logs/{log.id}/delete/").status_code, 204)
         self.assertFalse(AuditLog.objects.filter(id=log.id).exists())

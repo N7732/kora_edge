@@ -30,7 +30,7 @@ urlpatterns = [
     path("api/password-reset/<str:token>/", views.PasswordResetConfirmAPIView.as_view(), name="password-reset-confirm"),
 
     # Audit Logs
-    
+
     # GET /api/audit-logs/            -> list (filtered for regular users)
     path('api/audit-logs/', AuditLogListView.as_view(), name='audit-log-list'),
 

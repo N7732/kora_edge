@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -32,20 +34,25 @@ def _load_env_file(path):
         os.environ.setdefault(key.strip(), value)
 
 
-_load_env_file(BASE_DIR / '.env')
+# DJANGO_ENV_FILE lets tests (and deployments) point at another file, or none.
+_load_env_file(Path(os.environ.get('DJANGO_ENV_FILE', BASE_DIR / '.env')))
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-j(f0)8a7qd6i7@32u^+8btn5sf!e_@uhy*4zbh2dfab^t_t0-p',
-)
+# No fallback on purpose: a missing key must stop start-up, never run with a
+# key that is published in Git.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        'DJANGO_SECRET_KEY is not set. Copy .env.example to .env and fill it in.'
+    )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+# Defaults to False (fail safe): DEBUG is on only if the environment says so.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
@@ -70,12 +77,18 @@ INSTALLED_APPS = [
     'django_filters',
 
     # Local
+    'Core',
     'Accounts',
 ]
 
 AUTH_USER_MODEL = 'Accounts.User'
 
 MIDDLEWARE = [
+    # Core (F0) - keep these two first, in this order:
+    # every response gets X-Request-ID, every error becomes problem+json.
+    
+    'Core.middleware.RequestIDMiddleware',
+    'Core.middleware.ProblemDetailsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -116,6 +129,26 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# PostgreSQL (F0.5) - used ONLY when DATABASE_URL is set; otherwise SQLite above.
+#   DATABASE_URL=postgres://kora:kora@localhost:5433/kora   (see docker-compose.yml)
+# CI sets it, so tests also run on PostgreSQL. connect_timeout makes
+# /api/v1/health/ready answer 503 quickly when the database is down.
+if os.environ.get('DATABASE_URL'):
+    from urllib.parse import unquote, urlparse
+
+    _db_url = urlparse(os.environ['DATABASE_URL'])
+    if _db_url.scheme not in ('postgres', 'postgresql'):
+        raise ImproperlyConfigured('DATABASE_URL must start with postgres://')
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': _db_url.path.lstrip('/'),
+        'USER': unquote(_db_url.username or ''),
+        'PASSWORD': unquote(_db_url.password or ''),
+        'HOST': _db_url.hostname or 'localhost',
+        'PORT': str(_db_url.port or 5432),
+        'OPTIONS': {'connect_timeout': int(os.environ.get('DB_CONNECT_TIMEOUT', 3))},
+    }
 
 
 # Password validation
@@ -183,6 +216,13 @@ REST_FRAMEWORK = {
     },
 }
 
+# External APIs checked by GET /api/v1/health/external (Core/views.py, async).
+# Comma-separated URLs; empty = nothing to check. Example in .env:
+#   EXTERNAL_CHECK_URLS=https://api.github.com,https://www.google.com
+EXTERNAL_CHECK_URLS = [
+    url.strip() for url in os.environ.get('EXTERNAL_CHECK_URLS', '').split(',') if url.strip()
+]
+
 # CORS (frontend dev servers)
 CORS_ALLOWED_ORIGINS = os.environ.get(
     'CORS_ALLOWED_ORIGINS',
@@ -212,3 +252,34 @@ DEFAULT_FROM_EMAIL = os.environ.get(
     'DEFAULT_FROM_EMAIL',
     f'{SITE_NAME} <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'KORA Edge <no-reply@koraedge.local>',
 )
+
+
+# Logging (F0.7)
+# One JSON object per line; every line carries the request_id of the request
+# that produced it (null outside a request). See Core/json_logging.py.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {
+        'request_id': {'()': 'Core.json_logging.RequestIDFilter'},
+    },
+    'formatters': {
+        'json': {'()': 'Core.json_logging.JSONFormatter'},
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'filters': ['request_id'],
+            'formatter': 'json',
+        },
+        'null': {'class': 'logging.NullHandler'},
+    },
+    'root': {'handlers': ['console'], 'level': os.environ.get('LOG_LEVEL', 'INFO').upper()},
+    'loggers': {
+        # Core's access log (logger "kora.request") replaces runserver's plain-text one.
+        'django.server': {'handlers': ['null'], 'propagate': False},
+        # Replace Django's default plain-text console handler; records still
+        # reach the root JSON handler through propagation.
+        'django': {'handlers': [], 'propagate': True},
+    },
+}
