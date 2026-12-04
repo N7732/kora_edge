@@ -333,12 +333,22 @@
     </h1>
 
     <div class="greeting">
-      👋 Hello, explorer <span>you're in</span>
+      <!-- first_name: the new member's name (sent by Accounts/views.py) -->
+      👋 Hello, {{ first_name }} <span>you're in</span>
     </div>
 
     <p class="description">
       KORA‑EDGE is the next‑generation edge intelligence platform. You now have access to low‑latency, 
       decentralized compute and real‑time analytics. Everything starts here.
+    </p>
+
+    <!-- Who registered the member + their login details (filled in by Accounts/views.py).
+         Without these the member could not log in from the HTML email. -->
+    <p class="description">
+      <strong>{{ organization }}</strong> registered you on {{ site_name }}.<br>
+      Email: <strong>{{ email }}</strong><br>
+      Temporary password: <strong>{{ temp_password }}</strong><br>
+      Please change your password after your first login.
     </p>
 
     <!-- feature highlights -->
@@ -351,11 +361,13 @@
 
     <!-- call to action -->
     <div class="cta-section">
-      <button class="btn-primary" onclick="alert('🚀 Welcome aboard! Your KORA-EDGE journey begins now.')">
+      <!-- Email apps block JavaScript (onclick), so the button is a real link to the login page -->
+      <a href="{{ login_url }}" class="btn-primary" style="color: #ffffff; text-decoration: none;">
         Get started <i>→</i>
-      </button>
+      </a>
       <div class="help-note">
-        <span>📘</span> <a href="#">Quickstart guide</a> · <a href="#">API keys</a>
+        <!-- "#" links go nowhere in an email; both point to the app until these pages exist -->
+        <span>📘</span> <a href="{{ login_url }}">Quickstart guide</a> · <a href="{{ login_url }}">API keys</a>
       </div>
     </div>
 

@@ -214,18 +214,20 @@
       </h1>
 
       <p class="body-text">
-        We received a request to reset the password for your KORA‑EDGE account. 
+        <!-- first_name: the user's name (sent by Accounts/views.py) -->
+        Hi {{ first_name }}, we received a request to reset the password for your KORA‑EDGE account.
         Click the button below to create a new password.
       </p>
 
-      <!-- call-to-action button (replace # with actual reset link) -->
-      <a href="#" class="btn-primary" style="color: #ffffff; text-decoration: none;">
+      <!-- call-to-action button: reset_url is the real one-time link (sent by Accounts/views.py) -->
+      <a href="{{ reset_url }}" class="btn-primary" style="color: #ffffff; text-decoration: none;">
         Reset password →
       </a>
 
       <!-- expiry / security note -->
       <div class="info-box">
-        <strong>⏳ This link expires in 30 minutes.</strong><br>
+        <!-- expires_minutes comes from TOKEN_TTL_MINUTES in Accounts/views.py -->
+        <strong>⏳ This link expires in {{ expires_minutes }} minutes.</strong><br>
         If you didn’t request a password reset, you can safely ignore this email. 
         Your password won't change until you create a new one.
       </div>
@@ -235,7 +237,8 @@
         Or copy and paste this URL into your browser:
       </p>
       <p style="font-size: 14px; word-break: break-all; color: #b0c8ff; background: rgba(0,0,0,0.25); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 25px;">
-        https://kora-edge.example.com/reset?token=abc123def456
+        <!-- the real reset link, clickable, in case the button does not work -->
+        <a href="{{ reset_url }}" style="color: #b0c8ff; text-decoration: none;">{{ reset_url }}</a>
       </p>
 
       <!-- divider -->
@@ -244,8 +247,9 @@
       <!-- footer -->
       <div class="footer-note">
         <span class="edge-tag">KORA‑EDGE security</span> &nbsp;·&nbsp; 
-        Need help? <a href="#">Contact support</a> &nbsp;·&nbsp; 
-        <a href="#">Privacy policy</a>
+        <!-- "#" links go nowhere in an email; plain text until support/privacy pages exist -->
+        Need help? Contact support &nbsp;·&nbsp;
+        Privacy policy
       </div>
       <div class="footer-note" style="margin-top: 12px; font-size: 11px; color: #4e6288;">
         © KORA‑EDGE · built for the frontier

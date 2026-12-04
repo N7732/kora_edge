@@ -9,7 +9,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import (
-    Organization, OrganizationMember, UserProfile,AuditLog
+    Organization, UserProfile,AuditLog
 )
 
 User = get_user_model()

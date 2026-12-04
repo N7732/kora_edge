@@ -36,7 +36,6 @@ from .serializers import (
 
 from rest_framework import generics, permissions, filters
 from .utils import get_client_ip
-from django_filters.rest_framework import DjangoFilterBackend
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -228,7 +227,8 @@ def _send_member_welcome_email(member, org, temp_password):
         "temp_password": temp_password,
         "site_name": settings.SITE_NAME,
     }
-    html_body = render_to_string("emails/member_welcome.html", context)
+    # Your template: Accounts/templates/Welcomeemail/welcome.html
+    html_body = render_to_string("Welcomeemail/welcome.html", context)
     text_body = (
         f"Hi {context['first_name']},\n\n"
         f"You were registered by {org.name}.\n"
@@ -289,7 +289,8 @@ def _send_reset_email(user, raw_token):
         "expires_minutes": TOKEN_TTL_MINUTES,
         "site_name": settings.SITE_NAME,
     }
-    html_body = render_to_string("emails/password_reset.html", context)
+    # Your template: Accounts/templates/Restpassword_process/reset_email.html
+    html_body = render_to_string("Restpassword_process/reset_email.html", context)
     text_body = (
         f"Hi {context['first_name']},\n\n"
         f"Reset your password (expires in {TOKEN_TTL_MINUTES} min):\n{reset_url}\n"
@@ -443,8 +444,7 @@ class AuditLogListView(generics.ListAPIView):
     """
     serializer_class = AuditLogSerializer
     permission_classes = [permissions.IsAuthenticated]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['action', 'user']
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['action', 'location', 'user__email']
     ordering_fields = ['timestamp', 'action']
     ordering = ['-timestamp']
@@ -452,9 +452,16 @@ class AuditLogListView(generics.ListAPIView):
     def get_queryset(self):
         user = self.request.user
         qs = AuditLog.objects.select_related('user').all()
-        if user.is_staff or user.is_superuser:
-            return qs
-        return qs.filter(user=user)
+        if not (user.is_staff or user.is_superuser):
+            qs = qs.filter(user=user)
+
+        action = self.request.query_params.get('action')
+        if action:
+            qs = qs.filter(action=action)
+        requested_user = self.request.query_params.get('user')
+        if requested_user and (user.is_staff or user.is_superuser):
+            qs = qs.filter(user_id=requested_user)
+        return qs
 
 
 class AuditLogDetailView(generics.RetrieveAPIView):
